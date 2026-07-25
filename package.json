@@ -1,0 +1,12 @@
+{
+  "name": "codex-project-starter-web",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "プロジェクト種別に応じた最小文書、品質ゲート、独立レビュー、任意のCodex Goal modeを含むスターターZIPをブラウザ内で生成する静的Webツール",
+  "scripts": {
+    "test": "node --test",
+    "check": "node scripts/check-js.mjs",
+    "verify": "npm run check && npm test"
+  }
+}

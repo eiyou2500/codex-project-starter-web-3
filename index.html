@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="プロジェクト種別に応じたMarkdown文書、品質ゲート、独立レビュー、任意のCodex Goal modeを含む開始用ZIPをブラウザ内で生成する個人用ツール。">
+  <meta name="color-scheme" content="light">
+  <title>Codex Project Starter v3｜品質優先のプロジェクト設定</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/jszip.min.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#project-types">プロジェクト種別へ移動</a>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Codex Project Starter <span class="version-badge">v3.0</span></p>
+      <h1>完成度を先に定義してから始める</h1>
+      <p class="hero-lead">プロジェクト種別に合う最小文書、成果物ごとの品質ゲート、独立レビューを生成します。Goal modeは、完成条件を具体化できた場合だけ任意で追加します。</p>
+
+      <div class="principles" aria-label="v3の設計原則">
+        <div class="principle">
+          <span class="principle-mark" aria-hidden="true">1</span>
+          <p><strong>成果物を明確化</strong><br>誰が何に使うかを先に決める</p>
+        </div>
+        <div class="principle">
+          <span class="principle-mark" aria-hidden="true">2</span>
+          <p><strong>品質を合否判定</strong><br>回数ではなく証拠で完成を決める</p>
+        </div>
+        <div class="principle">
+          <span class="principle-mark" aria-hidden="true">3</span>
+          <p><strong>作成とレビューを分離</strong><br>別文脈で重大欠陥を探す</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="project-types" class="types-section" aria-labelledby="types-title">
+      <div class="section-heading">
+        <p class="section-number">01</p>
+        <div>
+          <h2 id="types-title">主成果物からプロジェクト種別を選ぶ</h2>
+          <p>規制の重さではなく、最終的に何を完成させるかを起点にします。臨床研究の詳細設定は、臨床研究を選んだ場合だけ表示します。</p>
+        </div>
+      </div>
+
+      <div id="quick-choices" class="quick-choices" aria-label="成果物から選ぶ"></div>
+      <div id="project-grid" class="project-grid project-grid-wide"></div>
+    </section>
+
+    <section class="setup-section" aria-labelledby="setup-title">
+      <div class="section-heading">
+        <p class="section-number">02</p>
+        <div>
+          <h2 id="setup-title">成果物と品質基準を具体化する</h2>
+          <p>入力内容はブラウザ内だけで処理されます。患者情報、個人情報、認証情報は入力しないでください。</p>
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <label class="field field-wide">
+          <span>プロジェクト名</span>
+          <input id="project-name" type="text" value="新しいプロジェクト" autocomplete="off">
+        </label>
+
+        <label class="field">
+          <span>フォルダ名</span>
+          <input id="folder-name" type="text" value="" autocomplete="off" aria-describedby="folder-help">
+          <small id="folder-help">ZIP内のルートフォルダ名です。英数字とハイフンへ安全に変換します。</small>
+        </label>
+
+        <label class="field">
+          <span>責任者</span>
+          <input id="project-owner" type="text" value="田中" autocomplete="off">
+        </label>
+
+        <label class="field field-wide">
+          <span>背景・達成したい目的</span>
+          <textarea id="project-description" rows="3">このプロジェクトで解決する問題と達成したい状態を記入してください。</textarea>
+        </label>
+
+        <label class="field">
+          <span>現在の段階</span>
+          <select id="project-stage">
+            <option selected>企画中</option>
+            <option>設計中</option>
+            <option>実行中</option>
+            <option>検証中</option>
+            <option>運用中</option>
+            <option>完了</option>
+          </select>
+        </label>
+
+        <label class="field field-wide outcome-field">
+          <span>主成果物</span>
+          <textarea id="main-deliverable" rows="3"></textarea>
+          <small>ファイル名ではなく、利用可能な完成状態を記載します。</small>
+        </label>
+
+        <label class="field field-wide outcome-field">
+          <span>想定利用者</span>
+          <textarea id="target-audience" rows="2"></textarea>
+          <small>成果物を使う人、判断する人、保守・再利用する人を記載します。</small>
+        </label>
+
+        <section class="conditional-panel quality-panel field-wide" aria-labelledby="quality-title">
+          <div class="conditional-heading">
+            <div>
+              <p class="conditional-kicker">Quality gates</p>
+              <h3 id="quality-title">完成と判定する基準</h3>
+            </div>
+            <p>平均点ではなく、必須ゲートを一つずつPASS / FAILで判定します。</p>
+          </div>
+
+          <div class="goal-grid">
+            <label class="field field-wide">
+              <span>必須品質ゲート（1行に1項目）</span>
+              <textarea id="quality-gates" rows="8"></textarea>
+              <small>目的適合性、正確性、再現性、利用可能性、重大なリスクを含めます。</small>
+            </label>
+            <label class="field">
+              <span>検証方法（1行に1項目）</span>
+              <textarea id="quality-verification" rows="7"></textarea>
+              <small>対象、手順、期待結果を具体化します。</small>
+            </label>
+            <label class="field">
+              <span>独立レビューの重点（1行に1項目）</span>
+              <textarea id="review-focus" rows="7"></textarea>
+              <small>作成者が見落としやすい反証、欠落、回帰を指定します。</small>
+            </label>
+            <label class="field field-wide">
+              <span>レビュー方式</span>
+              <select id="review-mode"></select>
+              <small id="review-mode-description"></small>
+            </label>
+          </div>
+
+          <div class="goal-actions">
+            <button id="reset-quality-defaults" class="secondary-action" type="button">この種別の品質基準に戻す</button>
+          </div>
+        </section>
+
+        <fieldset class="options field-wide compact-options">
+          <legend>生成オプション</legend>
+          <label class="check-option">
+            <input id="include-codex" type="checkbox" checked>
+            <span><strong>Codexを利用する</strong><small>AGENTS.mdを追加し、品質優先の作業規則を定義します。</small></span>
+          </label>
+          <label class="check-option quality-loop-option">
+            <input id="include-goal-mode" type="checkbox">
+            <span><strong>品質改善ループをGoal modeで継続する</strong><small id="goal-mode-hint">初期状態ではオフです。完成条件と検証が具体化できた場合だけ使用します。</small></span>
+          </label>
+          <label class="check-option">
+            <input id="include-sensitive" type="checkbox">
+            <span><strong>個人情報・医療情報・機密データを扱う</strong><small id="sensitive-hint">該当する場合だけ追加します。</small></span>
+          </label>
+          <label class="check-option">
+            <input id="include-collaboration" type="checkbox">
+            <span><strong>外部共同者または複数の編集者がいる</strong><small>CONTRIBUTING.mdを追加します。</small></span>
+          </label>
+          <label class="check-option">
+            <input id="include-decisions" type="checkbox">
+            <span><strong>重要判断を記録する</strong><small id="decisions-hint">複数の妥当な選択肢が生じる場合だけ追加します。</small></span>
+          </label>
+          <label class="check-option">
+            <input id="include-reproducibility" type="checkbox">
+            <span><strong>再現・引き継ぎ手順を明示する</strong><small id="reproducibility-hint">必要な場合にREPRODUCIBILITY.mdを追加します。</small></span>
+          </label>
+          <label class="check-option">
+            <input id="include-workdirs" type="checkbox" checked>
+            <span><strong>作業用フォルダも生成する</strong><small>既存の構成規約がある場合は外せます。</small></span>
+          </label>
+        </fieldset>
+
+        <section id="goal-options" class="conditional-panel goal-panel field-wide" aria-labelledby="goal-options-title" hidden>
+          <div class="conditional-heading">
+            <div>
+              <p class="conditional-kicker">Optional quality loop</p>
+              <h3 id="goal-options-title">Goal modeの目標と停止条件</h3>
+            </div>
+            <p>品質ゲートと検証方法は上の設定を参照します。ここでは一つの目標と、人間へ戻す境界だけを設定します。</p>
+          </div>
+          <div class="goal-grid">
+            <label class="field field-wide">
+              <span>アクティブ目標</span>
+              <textarea id="goal-objective" rows="3"></textarea>
+            </label>
+            <label class="field field-wide">
+              <span>停止・人間確認条件（1行に1項目）</span>
+              <textarea id="goal-boundaries" rows="6"></textarea>
+            </label>
+          </div>
+          <div class="goal-actions">
+            <button id="reset-goal-defaults" class="secondary-action" type="button">この種別の停止条件に戻す</button>
+          </div>
+        </section>
+
+        <section id="readiness-panel" class="readiness-panel field-wide" aria-labelledby="readiness-title">
+          <div class="readiness-header">
+            <div>
+              <p class="conditional-kicker">Start readiness</p>
+              <h3 id="readiness-title">品質ループの開始準備</h3>
+            </div>
+            <span id="readiness-badge" class="readiness-badge">確認中</span>
+          </div>
+          <p id="goal-recommendation" class="readiness-summary"></p>
+          <ul id="readiness-list" class="readiness-list"></ul>
+          <p class="readiness-note">準備未完了でも通常モードのZIPは作成できます。Goal modeを選んだ場合だけ、未完了項目があるとダウンロードを止めます。</p>
+        </section>
+
+        <section id="clinical-options" class="conditional-panel field-wide" aria-labelledby="clinical-options-title" hidden>
+          <div class="conditional-heading">
+            <div>
+              <p class="conditional-kicker">Clinical research details</p>
+              <h3 id="clinical-options-title">臨床研究の追加設定</h3>
+            </div>
+            <p>臨床研究を選んだ場合だけ、研究デザインと正式文書の状態に応じてファイルを調整します。</p>
+          </div>
+          <div class="conditional-grid">
+            <label class="field">
+              <span>臨床研究の区分</span>
+              <select id="clinical-subtype"></select>
+              <small id="clinical-subtype-description"></small>
+            </label>
+            <label class="field">
+              <span>研究計画書の状態</span>
+              <select id="protocol-status"></select>
+              <small id="protocol-status-description"></small>
+            </label>
+          </div>
+          <div class="authority-note">
+            <strong>承認済み文書は複製しません。</strong>
+            組織の管理環境を権威ある正本とし、ZIPには版、承認番号、保管場所を示す索引を生成します。
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="preview-section" aria-labelledby="preview-title">
+      <div class="section-heading">
+        <p class="section-number">03</p>
+        <div>
+          <h2 id="preview-title">生成内容を確認してZIPを作る</h2>
+          <p>品質ゲートと独立レビューはすべての種別に含めます。Goal modeは任意です。</p>
+        </div>
+      </div>
+
+      <div class="result-layout">
+        <article class="selection-summary">
+          <p class="preview-label">選択中</p>
+          <h2 id="selected-title"></h2>
+          <p id="selected-when" class="preview-when"></p>
+
+          <div class="preview-block">
+            <h3>中核ファイル</h3>
+            <ul id="selected-minimum"></ul>
+          </div>
+
+          <div class="preview-block">
+            <h3>条件が発生したら追加</h3>
+            <ul id="selected-later"></ul>
+          </div>
+        </article>
+
+        <aside class="preview-panel preview-panel-v3" aria-label="生成フォルダのプレビュー">
+          <div class="preview-sticky">
+            <div class="tree-heading">
+              <h3>生成する構成</h3>
+              <span id="file-count"></span>
+            </div>
+            <pre id="file-tree" class="file-tree" tabindex="0"></pre>
+
+            <button id="download-selected" class="primary-download" type="button">
+              <span class="download-icon" aria-hidden="true">↓</span>
+              <span id="download-label">ZIPを作成</span>
+            </button>
+            <p id="status" class="status" aria-live="polite"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="howto-section" aria-labelledby="howto-title">
+      <div class="section-heading">
+        <p class="section-number">04</p>
+        <div>
+          <h2 id="howto-title">ダウンロード後の品質ワークフロー</h2>
+          <p>同じCodexに作成、自己採点、合格宣言をすべて任せません。</p>
+        </div>
+      </div>
+
+      <ol class="start-steps start-steps-v3">
+        <li><span>1</span><div><strong>開始準備を監査</strong><p>目的、成果物、品質ゲート、正本、未記入項目を確認します。</p></div></li>
+        <li><span>2</span><div><strong>一つずつ作成・検証</strong><p>最も重大な未達ゲートを選び、最小変更と検証を繰り返します。</p></div></li>
+        <li><span>3</span><div><strong>別文脈でレビュー</strong><p>新しいCodexスレッドまたは人間が、編集せず欠陥と根拠を報告します。</p></div></li>
+        <li><span>4</span><div><strong>重大欠陥を修正</strong><p>Critical・Majorを修正し、影響範囲を回帰確認します。</p></div></li>
+        <li><span>5</span><div><strong>人間が最終判断</strong><p>全ゲート、証拠、限界を確認して公開・提出・配備を決めます。</p></div></li>
+      </ol>
+
+      <details class="reference-guide">
+        <summary>元の「プロジェクト種別の設定ガイド」画像を表示</summary>
+        <img src="assets/project-type-guide.png" alt="プロジェクト種別の設定ガイド。判定手順と12種類のプロジェクトごとの最小Markdown構成を示す図。" loading="lazy">
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p>長く反復することではなく、欠陥を検出し、修正し、再検証して合格基準へ到達することを目的にします。</p>
+    <p class="footer-note">このページは静的サイトです。入力内容を保存・送信しません。</p>
+  </footer>
+
+  <noscript>
+    <div class="noscript">このツールでZIPを生成するにはJavaScriptを有効にしてください。</div>
+  </noscript>
+</body>
+</html>
